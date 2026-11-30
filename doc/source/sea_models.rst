@@ -293,7 +293,7 @@ Both floor are connected to the rooms by area junctions ::
 
 The 'T'-connection of both floor plates and the wall is a :class:`~pyva.coupling.junctions.LineJunction` of length Ly ::
 
-    J425 = con.LineJunction((floor1,wall,floor2),length = Ly, thetas = (0,90,180))
+    J425 = con.LineJunction((floor1,wall,floor2),length = Ly, thetas = (0,90*np.pi/180,180*np.pi/180))
     
 Instead of the power source in room1 a force excitation at floor1 is used ::
 

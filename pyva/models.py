@@ -1896,7 +1896,7 @@ class HybridModel:
             number of physical systems
 
         """
-        return self.systems.count()
+        return len(self.systems)
     
     @property
     def N_sea(self):

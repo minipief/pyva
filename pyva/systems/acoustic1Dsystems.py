@@ -458,14 +458,14 @@ class AcousticTube:
         z  = lambda omega: self.fluid.impedance(omega)
         
         
-        T11 = lambda omega: np.cos(kz(omega))
+        T11 = lambda omega: np.cos(kz(omega)*self.L)
         if volumeflow:
-            T12 = lambda omega: 1j*np.sin(kz(omega))*z(omega)/self.area
-            T21 = lambda omega: 1j*np.sin(kz(omega))/z(omega)*self.area
+            T12 = lambda omega: 1j*np.sin(kz(omega)*self.L)*z(omega)/self.area
+            T21 = lambda omega: 1j*np.sin(kz(omega)*self.L)/z(omega)*self.area
             type_str=('pressure','volume flow')
         else:
-            T12 = lambda omega: 1j*np.sin(kz(omega))*z(omega)
-            T21 = lambda omega: 1j*np.sin(kz(omega))/z(omega)
+            T12 = lambda omega: 1j*np.sin(kz(omega)*self.L)*z(omega)
+            T21 = lambda omega: 1j*np.sin(kz(omega)*self.L)/z(omega)
             type_str=('pressure','velocity')
         
         excdof = dof.DOF([ID[1], ID[1]],[0,1],type_str)

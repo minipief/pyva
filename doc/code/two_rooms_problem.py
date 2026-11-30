@@ -3,6 +3,8 @@
 Example script for lecture example
 for Ulf Orenius
 """
+
+#%% Imports
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -25,10 +27,12 @@ import pyva.useful as uf
 
 mycolors = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf', '#17becf', '#17becf']
  
+#%% Defining frequencies dimensions and other stuff
+
 # x-axis tics
 fc,fclabels = uf.get_3rd_oct_axis_labels(range='SEA')
 # Print option
-printsw = True
+printsw = False
 #printsw = False
 figpath = '../source/images/'
 plt.close('all')
@@ -52,12 +56,16 @@ h = 0.05
 angle_S = 0
 angle_R = 90*np.pi/180
 
+#%% Material and properties
+
 # Create materials
 concrete = matC.IsoMat(E=3.8e9,nu=0.33,rho0=1250.)
 air = matC.Fluid()
 
 # Create properties
 concrete_5cm = stPC.PlateProp(h,concrete)
+
+#%% Subsystems
 
 # Create plate subsystems
 wall  = st2Dsys.RectangularPlate(2, Ly,Lz,prop=concrete_5cm, eta = 0.03)
@@ -68,28 +76,28 @@ room2 = ac3Dsys.RectangularRoom(3, Lx2, Ly, Lz, air, absorption_area = As2, damp
 J123 = con.AreaJunction((room1,wall,room2))#,area_wall)
 #om = 2*np.pi*np.logspace(2,np.log10(10000),3)
 
-
-# Frequency range
-omega = mC.DataAxis.octave_band(f_max=2*np.pi*10000)
-om    = omega.data
+#%% Frequency range
+omega = mC.DataAxis.octave_band(f_max=2*np.pi*10000) # DataAxis
+om    = omega.data # Value array
 freq  = om/2/np.pi 
 
-# define load
+#%% define load
 # room power
 power1mWatt = lC.Load(omega, 0.001*np.ones(omega.shape), dof.DOF(1,0,dof.DOFtype(typestr = 'power')), name = '1Watt')
 
 # wall power
 #power1Watt = lC.Load(omega, np.ones(omega.shape), dof.DOF(2,3,dof.DOFtype(typestr = 'power')), name = '1Watt')
 
-#create SEA model
+#%%create SEA model
 two_rooms = mds.HybridModel((wall,room1,room2),xdata=omega)
+
 #connect both
 two_rooms.add_junction({'areaJ_12':J123})
 two_rooms.add_load('1mWatt',power1mWatt) # add 1Watt per band 
 
 #pdof = J123.get_wave_DOF()
 
-# Calculate specific CLF factors
+#%% Calculate specific CLF factors
 eta_13 = J123.CLF(om,(0,2))
 eta_31 = J123.CLF(om,(2,0))
 eta_12 = J123.CLF(om,(0,1),)
@@ -99,8 +107,6 @@ eta_all = J123.junction_matrix(om)
 
 # check tau
 tau_diff = J123.non_res.transmission_diffuse(om,signal = False)
-
-
 
 #%% plot the different modal densities
 plt.figure(1)
