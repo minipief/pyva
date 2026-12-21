@@ -855,7 +855,7 @@ class HalfSpace:
                                            
         Returns
         -------
-        radiation efficiency        
+        radiation efficiency       
         
         """
         
@@ -1099,6 +1099,7 @@ class HalfSpace:
     def geometrical_radiation_impedance(self,omega,theta,phi,Lx,Ly):
         """
         method for finite size panel radiation stiffness calculation 
+        according to Allard et al. (2009) 12.A.11
         
         Parameters
         ----------
@@ -1119,8 +1120,6 @@ class HalfSpace:
             geometrical radiation impedance.
     
         """
-        
-    
         k0 = self.fluid.wavenumber(omega)
         kt = k0*np.sin(theta)
         r  = Lx/Ly
@@ -1129,14 +1128,14 @@ class HalfSpace:
         
         F1 = 0.25j*rho0*omega*Ly/np.pi
         
-        
+        #EQ 12.A.8
         def K(u,u_):
             buf_ = np.sqrt(u*u+u_*u_/r2)
             return np.exp(0.5j*k0*Lx*buf_)/buf_
-    
+        #EQ 12.A.8
         def Fn(u,u_):
             return np.exp(-0.5j*kt*Lx*(u*np.cos(phi)+u_/r*np.sin(phi)))
-        
+        #EQ 12.A.9
         def func(u,u_):
             return (1-u)*(1-u_)*K(u+1,u_+1)*Fn(u+1,u_+1)
         
@@ -1152,7 +1151,27 @@ class HalfSpace:
         res = res_real + 1j * res_imag
         return F1*res
     
-    def averaged_geometrical_radiation_efficienty(self,omega,theta,Lx,Ly):
+    def averaged_geometrical_radiation_efficiency(self,omega,theta,Lx,Ly):
+        """
+        Calculation of the average geometrical radiation impedance.
+        according to Allard et al. (2009) EQ. 12.15
+
+        Parameters
+        ----------
+        omega : float
+            angular frequency.
+        theta : float
+            heading angle.
+        Lx : float
+            lengh of panel in x-direction..
+        Ly : float
+            lengh of panel in y-direction.
+
+        Returns
+        -------
+        float
+            Averaged geometrical radiation impedance.
+        """
         
         F1 = 0.5/np.pi
         z0 =self.fluid.z0
@@ -1162,15 +1181,37 @@ class HalfSpace:
         Zrs  = np.zeros(np.shape(phis))
 
         for ip,phi in enumerate(phis):
-            print("Calculating phi={0:.0f} degrees".format(phi*180/np.pi))
+            #print("Calculating phi={0:.0f} degrees".format(phi*180/np.pi))
             Zrs[ip] = np.real(self.geometrical_radiation_impedance(omega, theta, phi, Lx, Ly))
                     
-        sigma = 0.5/np.pi*integrate.simpson(Zrs,x=phis)
+        sigma = integrate.simpson(Zrs,x=phis)
         
         return -1*F1/z0*sigma
-# Villot et al. 2001
+
     def geometrical_radiation_impedance_villot(self,omega, theta, phi, Lx, Ly):
-    
+        """
+        Calculation of the geometrical radiation impedance according to Villot et al. (2001)
+
+        Parameters
+        ----------
+        omega : float
+            angular frequency.
+        theta : float
+            heading angle.
+        phi : float
+            azimutal angle.
+        Lx : float
+            lengh of panel in x-direction.
+        Ly : float
+            lengh of panel in y-direction.
+
+        Returns
+        -------
+        float
+            Geometrical radiation impedance (using Villot’s method).
+        """
+        
+        
         k0 = self.fluid.wavenumber(omega)
         S = Lx * Ly
         kt = k0*np.sin(theta)
@@ -1193,11 +1234,28 @@ class HalfSpace:
         # Double integration using dblquad
         result_real, error_real = integrate.dblquad(lambda psi, theta_rad: (integrand(psi, theta_rad)),0, np.pi/2,0,2*np.pi)
      
-        return F1 * result_real 
+        return F1 * result_real
     
-    
-# Villot et al. 2001
-    def averaged_geometrical_radiation_efficienty_villot(self, omega, theta, Lx, Ly):
+    def averaged_geometrical_radiation_efficiency_villot(self, omega, theta, Lx, Ly):
+        """
+        Calculation of the averaged geometrical radiation impedance according to Villot et al. (2001)
+
+        Parameters
+        ----------
+        omega : float
+            angular frequency.
+        theta : float
+            heading angle.
+        Lx : float
+            lengh of panel in x-direction.
+        Ly : float
+            lengh of panel in y-direction.
+
+        Returns
+        -------
+        float
+            averaged geometrical radiation impedance (using Villot’s method).
+        """
         
         F1=2*np.pi
         phis = np.linspace(0, 2*np.pi, 36)
@@ -1211,8 +1269,30 @@ class HalfSpace:
         
         return sigma_avg
     
-#EQ 18 form Bonfiglio 2016
-    def averaged_geometrical_radiation_efficienty_bonfiglio(self, omega, theta, Lx, Ly, N=101):
+
+    def averaged_geometrical_radiation_efficiency_bonfiglio(self, omega, theta, Lx, Ly, N=101):
+        """
+        Calculates the averaged geometrical radiation impedance based on Bonfiglio et al. (2016), using the square-panel approximation
+        (Lx = Ly), which is considered valid for Lx/Ly < 1.2 according to Hopkins et al. (2021).
+
+        Parameters
+        ----------
+        omega : float
+            angular frequency.
+        theta : float
+            heading angle.
+        Lx : float
+            lengh of panel in x-direction.
+        Ly : float
+            lengh of panel in y-direction.
+        N : interger, optional
+            number of integral point. The default is 101.
+
+        Returns
+        -------
+        compplex
+            Averaged geometrical radiation impedance (using Bonfiglio’s method).
+        """
 
         # Equivalent square panel
         L = np.sqrt(Lx * Ly)
@@ -1242,25 +1322,46 @@ class HalfSpace:
         k2 = np.linspace(2, 2 * np.sqrt(2), N)
 
         # First integral
-        f1 = (np.exp(1j * A * k1)* (F(k1, np.pi / 2) - F(k1, 0))* np.real(iv(0, 1j * C * k1)))
+        f1 = (np.exp(1j * A * k1)* (F(k1, np.pi / 2) - F(k1, 0))* (iv(0, 1j * C * k1)))
 
         # Second integral
-        f2 = (np.exp(1j * A * k2)* (F(k2, xi2(k2)) - F(k2, xi1(k2)))* np.real(iv(0, 1j * C * k2)))
+        f2 = (np.exp(1j * A * k2)* (F(k2, xi2(k2)) - F(k2, xi1(k2)))* (iv(0, 1j * C * k2)))
 
         I1 = integrate.simpson(f1, x=k1)
         I2 = integrate.simpson(f2, x=k2)
 
         # Average radiation impedance
-        Z_R_avg = (1j * rho0 * omega * L/ (4 * np.pi)* (I1 + I2))
+        sigma_avg = (1j * rho0 * omega * L/ (4 * np.pi)* (I1 + I2))
         
-        return -1*Z_R_avg/self.fluid.z0
-#Hopkinsa 2021      
-    def averaged_geometrical_radiation_efficienty_hopkins(self, omega, theta, Lx, Ly):
+        return -1*sigma_avg/self.fluid.z0
+
+    def averaged_geometrical_radiation_efficiency_hopkins(self, omega, theta, Lx, Ly, N=101):
+        """
+        Calculates the averaged geometrical radiation impedance based on Hopkins et al. (2021).
+
+        Parameters
+        ----------
+        omega : float
+            angular frequency.
+        theta : float
+            heading angle.
+        Lx : float
+            lengh of panel in x-direction.
+        Ly : float
+            lengh of panel in y-direction.
+        N : interger, optional
+            number of integral point. The default is 101.
+
+        Returns
+        -------
+        compplex
+            Averaged geometrical radiation impedance (using Hopkins’s method).
+        """
         k0 = self.fluid.wavenumber(omega)
         S = Lx * Ly
         kt = k0 * np.sin(theta)
-        R1 = np.linspace(0, Ly, 101)
-        R2 = np.linspace(Ly, Lx, 101)
+        R1 = np.linspace(0, Ly, N)
+        R2 = np.linspace(Ly, Lx, N)
         R3 = np.linspace(Lx, np.sqrt(Lx**2 + Ly**2), 101)
         # First integral
         def integrand_1(R):
@@ -1286,11 +1387,40 @@ class HalfSpace:
           
         
 class BendingWaveRadiator:
+     """
+    Class that provides methods for calculating the radiation
+    characteristics of finite vibrating panels, including geometrical
+    radiation impedance and radiation efficiency.
+     """
 
      def __init__(self, fluid):
          self.fluid = fluid
 
      def geometrical_radiation_impedance(self,omega,kt,phi,Lx,Ly):
+        """
+        Calculates the complex geometrical radiation impedance of a finite
+        rectangular panel undergoing bending-wave excitation. according to Allard et al. (2009) 12.A.11
+        
+        Parameters
+        ----------
+        omega : float
+            angular frequency.
+        kt : float
+            Bending wavenumber (determined by the mechanical properties of the panel and the excitation frequency).
+        phi : float
+            azimutal angle.
+        Lx : float
+            lengh of panel in x-direction.
+        Ly : float
+            lengh of panel in y-direction.
+    
+        Returns
+        -------
+        compplex
+            geometrical radiation impedance.
+    
+        """ 
+        
     
         k0 = self.fluid.wavenumber(omega)
         r  = Lx/Ly
@@ -1299,14 +1429,14 @@ class BendingWaveRadiator:
         
         F1 = 0.25j*rho0*omega*Ly/np.pi
         
-        
+        #EQ 12.A.8
         def K(u,u_):
             buf_ = np.sqrt(u*u+u_*u_/r2)
             return np.exp(0.5j*k0*Lx*buf_)/buf_
-    
+        #EQ 12.A.8
         def Fn(u,u_):
             return np.exp(-0.5j*kt*Lx*(u*np.cos(phi)+u_/r*np.sin(phi)))
-        
+        #EQ 12.A.9
         def func(u,u_):
             return (1-u)*(1-u_)*K(u+1,u_+1)*Fn(u+1,u_+1)
         
@@ -1326,7 +1456,28 @@ class BendingWaveRadiator:
 
         return F1 * res
     
-     def averaged_geometrical_radiation_efficienty(self,omega,kt,Lx,Ly):
+     def averaged_geometrical_radiation_efficiency(self,omega,kt,Lx,Ly):
+        """
+         method for finite size panel radiation stiffness calculation.
+         according to Allard et al. (2009) EQ. 12.15
+         
+         Parameters
+         ----------
+         omega : float
+             angular frequency.
+         kt : float
+             Bending wavenumber (determined by the mechanical properties of the panel and the excitation frequency).
+         Lx : float
+             lengh of panel in x-direction.
+         Ly : float
+             lengh of panel in y-direction.
+     
+         Returns
+         -------
+         compplex
+             Averaged geometrical radiation impedance.
+     
+        """
         
         F1 = 0.5/np.pi
         z0 =self.fluid.z0
@@ -1344,8 +1495,30 @@ class BendingWaveRadiator:
         
         return -1*F1*sigma/z0
          
-#Villot et al. 2001
+
      def geometrical_radiation_impedance_villot(self,omega, kt, phi, Lx, Ly):
+        """
+         Calculation of the geometrical radiation impedance.
+         according to Villot et al. (2001).
+
+         Parameters
+         ----------
+         omega : float
+             angular frequency.
+         kt : float
+             Bending wavenumber (determined by the mechanical properties of the panel and the excitation frequency).
+         phi : float
+             azimutal angle.
+         Lx : float
+             lengh of panel in x-direction.
+         Ly : float
+             lengh of panel in y-direction.
+
+         Returns
+         -------
+         float
+             Geometrical radiation impedance (using Villot’s method).
+        """
     
         k0 = self.fluid.wavenumber(omega)
         S = Lx * Ly
@@ -1370,8 +1543,27 @@ class BendingWaveRadiator:
 
         return F1 * result
     
-# Villot et al. 2001
-     def averaged_geometrical_radiation_efficienty_villot(self, omega, kt, Lx, Ly):
+     def averaged_geometrical_radiation_efficiency_villot(self, omega, kt, Lx, Ly):
+        """
+         Calculation of the averaged geometrical radiation impedance.
+         according to Villot et al. (2001).
+
+         Parameters
+         ----------
+         omega : float
+             angular frequency.
+         kt : float
+             Bending wavenumber (determined by the mechanical properties of the panel and the excitation frequency)..
+         Lx : float
+             lengh of panel in x-direction..
+         Ly : float
+             lengh of panel in y-direction..
+
+         Returns
+         -------
+         float
+             Averaged geometrical radiation impedance (using Villot’s method)..
+        """
          
         F1=2*np.pi
         phis = np.linspace(0, 2*np.pi, 36)
@@ -1385,8 +1577,30 @@ class BendingWaveRadiator:
         
         return sigma_avg         
          
-# form Bonfiglio 2016# L for Equivalent square panel 
-     def averaged_geometrical_radiation_efficienty_bonfiglio(self, omega, kt, Lx, Ly):
+
+     def averaged_geometrical_radiation_efficiency_bonfiglio(self, omega, kt, Lx, Ly, N=101):
+            """
+         Calculates the averaged geometrical radiation impedance based on Bonfiglio et al. (2016).
+         using the square-panel approximation (Lx = Ly), which is considered valid for Lx/Ly < 1.2 according to Hopkins et al. (2021).
+
+         Parameters
+         ----------
+         omega : float
+             angular frequency.
+         kt : float
+             Bending wavenumber (determined by the mechanical properties of the panel and the excitation frequency).
+         Lx : float
+             lengh of panel in x-direction.
+         Ly : float
+             lengh of panel in y-direction.
+         N : interger, optional
+             number of integral point. The default is 101.
+
+         Returns
+         -------
+         compplex
+             Averaged geometrical radiation impedance (using Bonfiglio’s method)..
+            """
 
             # Equivalent square panel
             L = np.sqrt(Lx * Ly)
@@ -1416,24 +1630,46 @@ class BendingWaveRadiator:
             k2 = np.linspace(2, 2 * np.sqrt(2), N)
 
             # First integral
-            f1 = (np.exp(1j * A * k1)* (F(k1, np.pi / 2) - F(k1, 0))* np.real(iv(0, 1j * C * k1)))
+            f1 = (np.exp(1j * A * k1)* (F(k1, np.pi / 2) - F(k1, 0))* (iv(0, 1j * C * k1)))
 
             # Second integral
-            f2 = (np.exp(1j * A * k2)* (F(k2, xi2(k2)) - F(k2, xi1(k2)))* np.real(iv(0, 1j * C * k2)))
+            f2 = (np.exp(1j * A * k2)* (F(k2, xi2(k2)) - F(k2, xi1(k2)))* (iv(0, 1j * C * k2)))
 
             I1 = integrate.simpson(f1, x=k1)
             I2 = integrate.simpson(f2, x=k2)
 
             # Average radiation impedance
-            Z_R_avg = (1j * rho0 * omega * L/ (4 * np.pi)* (I1 + I2))
+            sigma_avg = (1j * rho0 * omega * L/ (4 * np.pi)* (I1 + I2))
 
-            return -1*Z_R_avg/self.fluid.z0
-#Hopkinsa 2021       
-     def averaged_geometrical_radiation_efficienty_hopkins(self, omega, kt, Lx, Ly):
+            return -1*sigma_avg/self.fluid.z0
+
+     def averaged_geometrical_radiation_efficiency_hopkins(self, omega, kt, Lx, Ly , N=101):
+        """
+         SUMMARY.
+
+         Calculates the averaged geometrical radiation impedance .
+         Based on Hopkins et al. (2021).
+         ----------
+         omega : float
+             angular frequency.
+         kt : float
+             Bending wavenumber (determined by the mechanical properties of the panel and the excitation frequency).
+         Lx : float
+             lengh of panel in x-direction.
+         Ly : float
+             lengh of panel in y-direction.
+         N : interger, optional
+             number of integral point. The default is 101.
+
+         Returns
+         -------
+         compplex
+             Averaged geometrical radiation impedance (using Hopkins’s method)..
+        """
         k0 = self.fluid.wavenumber(omega)
         S = Lx * Ly
-        R1 = np.linspace(0, Ly, 101)
-        R2 = np.linspace(Ly, Lx, 101)
+        R1 = np.linspace(0, Ly, N)
+        R2 = np.linspace(Ly, Lx, N)
         R3 = np.linspace(Lx, np.sqrt(Lx**2 + Ly**2), 101)
         # First integral
         def integrand_1(R):
