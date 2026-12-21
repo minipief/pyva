@@ -34,7 +34,7 @@ i= w= 0
 
 for i, w in enumerate(omega):
     print('Calculating Allard','Omega (',i+1,'/',n, ') = ',w,' rad/s')
-    sigma_R_Allard[i] = radiator.averaged_geometrical_radiation_efficienty(w, theta, Lx, Ly)
+    sigma_R_Allard[i] = radiator.averaged_geometrical_radiation_efficiency(w, theta, Lx, Ly)
 print ('----------------------')
   
 
@@ -46,7 +46,7 @@ i= w= 0
 
 for i, w in enumerate(omega):
     print('Calculating Bonfiglio','Omega (',i+1,'/',n, ') = ',w,' rad/s')
-    Z_Bonfiglio[i] = radiator.averaged_geometrical_radiation_efficienty_bonfiglio(w, theta, Lx, Ly)
+    Z_Bonfiglio[i] = radiator.averaged_geometrical_radiation_efficiency_bonfiglio(w, theta, Lx, Ly)
 sigma_R_Bonfiglio = Z_Bonfiglio.real 
 
 print ('----------------------')
@@ -59,7 +59,7 @@ i= w= 0
 
 for i, w in enumerate(omega):
     print('Calculating villot','Omega (',i+1,'/',n, ') = ',w,' rad/s')
-    sigma_R_villot[i] = radiator.averaged_geometrical_radiation_efficienty_villot(w, theta, Lx, Ly)
+    sigma_R_villot[i] = radiator.averaged_geometrical_radiation_efficiency_villot(w, theta, Lx, Ly)
     
 print ('----------------------')
 
@@ -72,7 +72,7 @@ i=  0
 
 for i  in range(len(omega)):
     print('ARI_Hopkins','Omega (',i+1,'/',n, ') = ',omega[i],' rad/s')
-    sigma_R_Hopkins[i] = radiator.averaged_geometrical_radiation_efficienty_hopkins(omega[i], theta, Lx, Ly)
+    sigma_R_Hopkins[i] = radiator.averaged_geometrical_radiation_efficiency_hopkins(omega[i], theta, Lx, Ly)
     
 print ('----------------------')
 

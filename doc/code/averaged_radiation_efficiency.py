@@ -25,7 +25,8 @@ Ly = 1
 
 # Frequencies [Hz]
 n=10
-frequencies = np.logspace(100, 1000, n)
+#frequencies = np.logspace(10, 4, n)
+frequencies = [100, 500, 1000 , 2000, 5000]
 m=10
 
 # Radiation angle [rad]
@@ -43,7 +44,7 @@ for frequency in frequencies:
     
     for w, angle in enumerate(theta):    
         print('Calculating Villot ','frequency (',i,'/',len(frequencies), ') = ',frequency,' rad/s' , "Theta (" ,w+1, '/' ,m, ') =', angle , "rad" )
-        sigma_villot[w] = (half_space.averaged_geometrical_radiation_efficienty_villot(omega, angle, Lx, Ly))
+        sigma_villot[w] = (half_space.averaged_geometrical_radiation_efficiency_villot(omega, angle, Lx, Ly))
 
     sigma_db_villot = 10 * np.log10(sigma_villot)
     plt.plot(theta, sigma_db_villot, label=f'{frequency} Hz')
@@ -79,7 +80,7 @@ for frequency in frequencies:
         
         print('Calculating Allard ','frequency (',i,'/', len(frequencies), ') = ',frequency,' rad/s' , "Theta (" ,w+1, '/' ,m, ') =', angle , "rad" )
 
-        sigma_EQ_Allard[w] = half_space.averaged_geometrical_radiation_efficienty(omega, angle, Lx, Ly)
+        sigma_EQ_Allard[w] = half_space.averaged_geometrical_radiation_efficiency(omega, angle, Lx, Ly)
 
     sigma_db_EQ_Allard = 10 * np.log10(sigma_EQ_Allard)
 
@@ -111,7 +112,7 @@ for i, frequency in enumerate(frequencies):
     for w, angle in enumerate(theta):
         
         print('Calculating Bonfiglio ','frequency (',i+1,'/',len(frequencies), ') = ',frequency,' rad/s' , "Theta (" ,w+1, '/' ,m, ') =', angle , "rad" )
-        sigma_Bonfiglio[i,w] = half_space.averaged_geometrical_radiation_efficienty_bonfiglio(omega, angle, Lx, Ly)
+        sigma_Bonfiglio[i,w] = half_space.averaged_geometrical_radiation_efficiency_bonfiglio(omega, angle, Lx, Ly)
 
     sigma_db_Bonfiglio[i,:] = 10 * np.log10(sigma_Bonfiglio[i, :])
 
@@ -143,7 +144,7 @@ for i, frequency in enumerate(frequencies):
     for w, angle in enumerate(theta):
         
         print('Calculating Hopkins ','frequency (',i+1,'/',len(frequencies), ') = ',frequency,' rad/s' , "Theta (" ,w+1, '/' ,m, ') =', angle , "rad" )
-        sigma_Hopkins[i,w] = half_space.averaged_geometrical_radiation_efficienty_hopkins(omega, angle, Lx, Ly)
+        sigma_Hopkins[i,w] = half_space.averaged_geometrical_radiation_efficiency_hopkins(omega, angle, Lx, Ly)
 
     sigma_db_Hopkins[i,:] = 10 * np.log10(sigma_Hopkins[i, :])
 

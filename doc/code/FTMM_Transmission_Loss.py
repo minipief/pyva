@@ -82,9 +82,9 @@ for i, omega in enumerate(omega_values):
     for j, angle in enumerate(theta):
         kt = k0 * np.sin(angle)
         tau_infinite[j] = np.asarray(model.transmission_allard(omega, kt, fluids=(air, air), signal=False)).item()
-        sigma_villot[j] = (half_space.averaged_geometrical_radiation_efficienty_villot(omega, angle, Lx, Ly))
-        sigma_allard[j] = -1*half_space.averaged_geometrical_radiation_efficienty(omega, angle, Lx, Ly) *Lx*Ly
-        sigma_hopkins[j] = (half_space.averaged_geometrical_radiation_efficienty_hopkins(omega, angle, Lx, Ly))
+        sigma_villot[j] = (half_space.averaged_geometrical_radiation_efficiency_villot(omega, angle, Lx, Ly))
+        sigma_allard[j] = -1*half_space.averaged_geometrical_radiation_efficiency(omega, angle, Lx, Ly) *Lx*Ly
+        sigma_hopkins[j] = (half_space.averaged_geometrical_radiation_efficiency_hopkins(omega, angle, Lx, Ly))
         
     tau_diffuse_infinite = model.transmission_diffuse(omega,theta_max=theta[-1],fluids=(air, air),signal=False,allard=True) 
     results["Infinite"][i] = np.asarray(tau_diffuse_infinite).item()
