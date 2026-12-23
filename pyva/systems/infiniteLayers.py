@@ -1608,7 +1608,7 @@ class ImperviousScreenLayer(SolidLayer):
     """
     Class for Modelling Impervious screen or thin plate as InfiniteLayer.
     
-    The impervious screen formulation consideres the in-plane motion of the plate 
+    The impervious screen formulation considers the in-plane motion of the plate 
     and in contrast to the PlateLayer the in plane stress and motion is connected the next layer.
     
     However, the layer is considered as thin and the in-plane motion does not lead to 
@@ -1680,7 +1680,7 @@ class ImperviousScreenLayer(SolidLayer):
         Returns
         -------
         DynamicMatrix
-            [2 x 2] array of transferimpedance         
+            [4 x 4] array of transferimpedance         
         
         """
                     

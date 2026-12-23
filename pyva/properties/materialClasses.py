@@ -15,7 +15,7 @@ import pyva.useful as uf
 
 import matplotlib.pyplot as plt
 
-def isscalar(data):
+def isscalar(data: object) -> bool:
     return np.isscalar(data) and not(isinstance(data,str))
 
 class Fluid:
@@ -23,9 +23,9 @@ class Fluid:
     The fluid class deals with fluid properties including damping
     
     This class implements some methods that may not seem reasonable
-    for standart fluids, for example the frequency dependent methods
+    for standard fluids, for example the frequency dependent methods
     for speed of sound and impedance.
-    They are defined in such a way so that every daugther class can implement
+    They are defined in such a way so that every daughter class can implement
     those methods especially when they are frequency dependent as for example 
     in case of the equivalent fluid model for fibre materials
     
@@ -108,7 +108,7 @@ class Fluid:
         
         
         
-    def __str__(self):
+    def __str__(self) -> str:
         """
         str for fluids
 
@@ -131,12 +131,12 @@ class Fluid:
         
         return _str
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         _str = 'Fluid(c0={0},rho0={1},eta={2})'.format(self.c0, self.rho0,self.eta)
         return _str
     
     @staticmethod
-    def air(temperature, pressure,h_rel=0.):
+    def air(temperature: float, pressure: float, h_rel: float = 0.) -> 'Fluid':
         """
         Determine precise properties of air from ambient conditions.
         
@@ -305,21 +305,22 @@ class Fluid:
         return self.dynamic_viscosity/self.rho0
 
 
-    def impedance(self,omega=0.):
+    def impedance(
+        self,
+        omega: float | NDArray[np.float64],
+    ) -> complex | NDArray[np.complex128]:
         """
-        Complex characteristic impedance including damping
-        
+        Return the characteristic impedance.
 
         Parameters
         ----------
-        omega : float or ndarray, optional
-            angular frequency. The default is 0..
+        omega : float or ndarray
+            Angular frequency in radians per second.
 
         Returns
         -------
-        complex
-            characteristic impedance.
-
+        complex or ndarray
+            Complex characteristic impedance in Pa*s/m.
         """
            
         return self.c_freq(omega)*self.rho_freq(omega)
@@ -375,7 +376,7 @@ class Fluid:
         """
         return np.sqrt(omega*self.rho0/self.dynamic_viscosity)
         
-    def c_freq(self,omega = 0.):
+    def c_freq(self, omega: float | ArrayLike) -> Scalar:
         """
         Complex, frequency dependent speed of sound
 
@@ -1088,20 +1089,22 @@ class EquivalentFluid(Fluid):
         return 2*np.imag(k)
     
     
-    def impedance(self,omega):
+    def impedance(
+        self,
+        omega: float | NDArray[np.float64],
+    ) -> complex | NDArray[np.complex128]:
         """
-        Complex characteristic impedance of the equivalent fluid
+        Return the characteristic impedance.
 
         Parameters
         ----------
         omega : float or ndarray
-            angular frequency. 
+            Angular frequency in radians per second.
 
         Returns
         -------
-        complex
-            characteristic impedance.
-
+        complex or ndarray
+            Complex characteristic impedance in Pa*s/m.
         """
          
         return np.sqrt(self.bulk_modulus(omega)*self.rho_freq(omega));
@@ -1124,7 +1127,7 @@ class EquivalentFluid(Fluid):
         return 1j*omega*np.sqrt(self.rho_freq(omega)/self.bulk_modulus(omega))
 
 
-    def c_freq(self,omega):
+    def c_freq(self, omega: float | ArrayLike) -> Scalar:
         """
         Complex, frequency dependent speed of sound of the equivalent fluid
 
@@ -1145,7 +1148,7 @@ class EquivalentFluid(Fluid):
     @staticmethod
     def inverse_parameter_derivation(flow_res,porosity,rho_bulk,fluid,rho_eq,K_eq,omega,limp=True):
         """
-        Create EquivalentFluid object from test paramters
+        Create EquivalentFluid object from test parameters
  
         Parameters
         ----------
@@ -1154,7 +1157,7 @@ class EquivalentFluid(Fluid):
         porosity : float
             volume porosity.
         rho_bulk : float
-            apearant density of fluid and matrix.
+            apparent density of fluid and matrix.
         fluid : Fluid
             fluid during test in the fluid phase of the absorber.
         rho_eq : complex nd.array of size (N,) or complex
@@ -1170,7 +1173,7 @@ class EquivalentFluid(Fluid):
         Returns
         -------
         EquivalentFluid
-            LMS extimation of the materail due to test results.
+            LMS estimation of the material due to test results.
  
         """
  
@@ -1215,7 +1218,7 @@ class DelanyBazley(Fluid):
     def __init__(self,flow_res,c0=343.,rho0=1.23,eta=0.0,dynamic_viscosity=1.84e-5,kappa = 1.4, \
                      Cp=1005.1, heat_conductivity = 0.0257673,miki=False):
         """
-        Construcutor of DelanyBazely class
+        Constructor of DelanyBazely class
         
         The Delany Bazely model is an empirical model for fibre material, further 
         refined and modified by Miki.
@@ -1271,21 +1274,22 @@ class DelanyBazley(Fluid):
         
         return _str
     
-    def impedance(self,omega):
+    def impedance(
+        self,
+        omega: float | NDArray[np.float64],
+    ) -> complex | NDArray[np.complex128]:
         """
-        Complex characteristic impedance including damping
-        
+        Return the characteristic impedance.
 
         Parameters
         ----------
         omega : float or ndarray
-            angular frequency.
+            Angular frequency in radians per second.
 
         Returns
         -------
-        complex
-            characteristic impedance.
-
+        complex or ndarray
+            Complex characteristic impedance in Pa*s/m.
         """
         
         f = omega/2/np.pi
@@ -1354,7 +1358,7 @@ class DelanyBazley(Fluid):
         f_max = 1.00*self.flow_res
         return (f_min,f_max)
         
-    def c_freq(self,omega = 0.):
+    def c_freq(self, omega: float | ArrayLike) -> Scalar:
         """
         Complex, frequency dependent speed of sound
 
@@ -1536,7 +1540,7 @@ class PoroElasticMat(EquivalentFluid):
         """
         R function of poroelastic material.
         
-        Eq. (6.26) of [All2009]_ assuming that the stiffness of the matrix material is much higher that the 
+        Eq. (6.26) of [All2009]_ assuming that the stiffness of the matrix material is much higher than the 
         bulk stiffness, thus Ks >> Kb
 
         Parameters
