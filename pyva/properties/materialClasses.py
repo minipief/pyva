@@ -903,7 +903,7 @@ class EquivalentFluid(Fluid):
                      c0=343.,rho0=1.23,eta=0.0,dynamic_viscosity=1.84e-5,kappa = 1.4, \
                      Cp=1005.1, heat_conductivity = 0.0257673):
         """
-        Construcutor of equivalent fluid class
+        Construc    tor of equivalent fluid class
         
         The equivalent fluid model deals with the propagation of sound waves through
         a geometrical porous construction. It models the acoustic motion inside the 

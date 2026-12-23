@@ -40,8 +40,6 @@ plt.xlabel('$k_x/$m$^{-1}$')
 plt.ylabel('${\\bm D}\' N/$m$^{-2}$')
 plt.legend()
 
-#plt.savefig('../source/images/half_space_stiffness_wavenumber.png')
-
 
 # Radiator dimensions
 Lx = 0.8
@@ -78,12 +76,10 @@ sigma_wavelet  = HS.shape_radiation_efficiency(omega,my_shape,'piston',signal = 
 plt.figure(2)
 plt.plot(omega,sigma_LEP,label='Leppington')
 plt.plot(omega,sigma_wavelet,label='piston')
-plt.xlabel('$\omega/$s$^{-1}$')
-plt.ylabel('$\\sigma$')
+plt.xlabel(r'$\omega/$s$^{-1}$')
+plt.ylabel(r'$\sigma$')
 #plt.ylim(-50,50 )
 plt.legend()
-
-#plt.savefig('../source/images/half_space_sigma.png')
 
 dist = 0.4
 
@@ -104,12 +100,10 @@ plt.plot(omega,np.real(D12piston),label='Re piston')
 plt.plot(omega,np.imag(D12piston),label='Im piston')
 plt.plot(omega,np.real(D12wavelet),':',label='Re wavelet')
 plt.plot(omega,np.imag(D12wavelet),':',label='Im wavelet')
-plt.xlabel('$\omega/$s$^{-1}$')
-plt.ylabel('$D_{ij}/$N m$^{-1}$')
+plt.xlabel(r'$\omega/$s$^{-1}$')
+plt.ylabel(r'$D_{ij}/$N m$^{-1}$')
 #plt.ylim(-50,50 )
 plt.legend()
-
-plt.savefig('../source/images/half_space_D12.png')
 
 #%% discrete stiffness D11
 
@@ -118,12 +112,11 @@ plt.plot(omega,np.real(D11piston),label='Re piston')
 plt.plot(omega,np.imag(D11piston),label='Im piston')
 plt.plot(omega,np.real(D11wavelet),':',label='Re wavelet')
 plt.plot(omega,np.imag(D11wavelet),':',label='Im wavelet')
-plt.xlabel('$\omega/$s$^{-1}$')
-plt.ylabel('$D_{ii}/$N m$^{-1}$')
+plt.xlabel(r'$\omega/$s$^{-1}$')
+plt.ylabel(r'$D_{ii}/$N m$^{-1}$')
 #plt.ylim(-50,50 )
 plt.legend()
 
-plt.savefig('../source/images/half_space_D11.png')
 
 D_1000 = HS.radiation_stiffness_mesh_single([omega0], mesh,method = 'wavelet')
 
@@ -141,12 +134,10 @@ rad_impedance = my_piston.acousticImpedance(omega)
 plt.figure(5)
 plt.plot(omega,np.real(rad_impedance),label='Re piston')
 plt.plot(omega,np.imag(rad_impedance),label='Im piston')
-plt.xlabel('$\omega/$s$^{-1}$')
-plt.ylabel('${\\bm Z}_a$')
+plt.xlabel(r'$\omega/$s$^{-1}$')
+plt.ylabel(r'${\bm Z}_a$')
 #plt.ylim(-50,50 )
 plt.legend()
-
-plt.savefig('../source/images/piston_acoustic_impedance.png')
 
 
     
