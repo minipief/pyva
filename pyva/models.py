@@ -5,6 +5,7 @@ Module for deterministic, random and hybrid models
 import scipy.linalg as linalg
 import scipy.integrate as integrate
 import scipy.special as scl
+
 import numpy as np
 
 import pyva.data.matrixClasses as mC
@@ -1272,6 +1273,61 @@ class TMmodel:
         else:
             return abs_diffuse
         
+    def finite_absorption_diffuse(self, omega,Lx,Ly,theta_max=78/180*np.pi,theta_step=np.pi/180, in_fluid=matC.Fluid()):
+        """
+        Calculate diffuse surface absorption for finite size 
+        according to Allard et al. (2009) EQ12.39.
+        Radiation efficiency calculate with Hopkins method (Hopkins et al. 2021).
+
+        Parameters
+        ----------
+        omega : float
+            angular frequency.
+        Lx : float
+            Length of the finite structure in x-direction.
+        Ly : float
+            Length of the finite structure in y-direction.
+        theta_max : float, optional
+            Maximum angle for diffuse field integeration. The default is 78/180*np.pi.
+        theta_step : TYPE, float, optional
+            Angle step for diffuse field integeration. The default is np.pi/180.
+        in_fluid : fluid, optional
+            Fluid of sound field. The default is matC.Fluid().
+
+        Returns
+        -------
+        float
+            Absorption diffuse for finite size 
+        """
+
+        theta = np.linspace(0, theta_max,int(np.floor((theta_max + theta_step)/theta_step)))
+    
+        k = (in_fluid.wavenumber(omega))
+        kx = k[:, None] * np.sin(theta)[None, :]
+    
+        sigma_results = np.zeros((len(omega), len(theta)),dtype=complex)
+        Zm = np.empty(kx.shape, dtype=complex)
+    
+        for i, om in enumerate(omega):
+            print('Calculation frequency (', i+1, '/',len(omega), ')')
+            for j, angle in enumerate(theta):
+                # Hopkins radiation efficiency
+                sigma_results[i, j] = (aR.HalfSpace().averaged_geometrical_radiation_efficiency_hopkins(om, angle, Lx, Ly))
+                # Material impedance
+                Z_signal = self.impedance_allard(om, kx[i, j])
+                Zm[i, j] = np.asarray(Z_signal.ydata).item()
+        ZA = Zm / in_fluid.z0 
+        # Radiation impedance: use your existing relation
+        ZR_avg = sigma_results
+        def absorption(ZA, ZR_avg, theta):
+            integrand = (4 * np.real(ZA) / np.abs(ZA + ZR_avg)**2) * np.sin(theta)[None, :]
+            numerator = integrate.simpson(integrand, x=theta, axis=1)
+            denominator = integrate.simpson(np.cos(theta) * np.sin(theta),x=theta)
+            return numerator / denominator
+    
+        abso = absorption(ZA, ZR_avg, theta)
+        return abso
+        
     def transmission_coefficient(self,omega,kx,fluids = (matC.Fluid(),matC.Fluid()),ID=0,signal = True):
         """
         provides the acoustic transmission coefficient of TMmodel objects
@@ -1384,6 +1440,56 @@ class TMmodel:
                 return mC.Signal(xdata,tau_diffuse,dof.DOF(ID, 0, dof.DOFtype(typestr = 'transmission')))
             else:
                 return tau_diffuse
+    def finite_transmission_diffuse(self, omega,Lx,Ly,theta_max=78/180*np.pi,theta_step=np.pi/180, in_fluid=matC.Fluid()):
+        """
+        Calculate diffuse surface tranmission for finite size 
+        according to Allard et al. (2009) EQ12.18.
+        Radiation efficiency calculate with Hopkins method (Hopkins et al. 2021).
+
+        Parameters
+        ----------
+        omega : float
+            angular frequency.
+        Lx : float
+            Length of the finite structure in x-direction.
+        Ly : float
+            Length of the finite structure in y-direction.
+        theta_max : TYPE, optional
+            DESCRIPTION. The default is 78/180*np.pi.
+        theta_step : TYPE, optional
+            DESCRIPTION. The default is np.pi/180.
+        in_fluid : TYPE, optional
+            DESCRIPTION. The default is matC.Fluid().
+
+        Returns
+        -------
+        float
+            Tranmission diffuse for finite size .
+        """
+        
+      
+        theta = np.linspace(0,theta_max,int(np.floor((theta_max+theta_step)/theta_step)))
+        k = (in_fluid.wavenumber(omega))
+        kx = k[:, None] * np.sin(theta)[None, :]
+        
+        tau_infinite=np.zeros( len(theta),dtype=complex)
+        tau_diffuse=np.zeros((len(omega)),dtype=complex)
+        numerator =np.zeros((len(omega)),dtype=complex)
+        denominator =np.zeros((len(omega)),dtype=complex)
+        sigma= np.zeros( len(theta),dtype=complex)
+        
+        for i, om in enumerate(omega):
+            print(' Calculation frequency (',i+1,'/',len(omega), ')')
+            for j, angle in enumerate(theta):
+                tau_infinite[j] = np.asarray(self.transmission_allard(om, kx[i,j], in_fluid, signal=False)).item()
+                sigma[j] = (aR.HalfSpace().averaged_geometrical_radiation_efficiency_hopkins(om, angle, Lx, Ly))
+            tau_finite = tau_infinite * sigma * np.cos(theta)
+            numerator = integrate.simpson(tau_finite * np.sin(theta) * np.cos(theta), x=theta)
+            denominator = integrate.simpson(np.sin(theta) * np.cos(theta), x=theta)
+            tau_diffuse[i] = numerator/denominator   
+            
+        
+        return tau_diffuse
       
 class VAmodel(mC.DynamicMatrix):
     
