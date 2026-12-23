@@ -76,7 +76,8 @@ J14  = con.AreaJunction((room1,floor1))
 J35  = con.AreaJunction((room2,floor2))
 
 # Line Junctions
-J425 = con.LineJunction((floor1,wall,floor2),length = Ly, thetas = (0,90,180))
+J425 = con.LineJunction((floor1,wall,floor2),length = Ly, 
+                        thetas = (0,90*np.pi/180,180*np.pi/180))
 
 
 # Frequency range

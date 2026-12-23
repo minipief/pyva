@@ -1049,7 +1049,7 @@ class LineJunction(Junction) :
 
         # Correction of same system situation
         if i_sys[0]==i_sys[1]:
-            print('Single system identified in non LM version')
+            # print('Single system identified in non LM version')
             # A_nm in global coordinates
             A_nm =  0.5*T_rot_1@(np.linalg.pinv(1j*D_dir_1_edge))@(T_rot_1_T)
             D_tot_inv -= A_nm

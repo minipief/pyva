@@ -15,8 +15,8 @@ air = matC.Fluid()
 
 # Cavity Parameters
 Lx = 6.
-Ly = 4.
-Lz = 3.
+Ly = 0.5
+Lz = 1.
 
 room = ac3Dsys.RectangularRoom(1, Lx, Ly, Lz, air)
 print(room)

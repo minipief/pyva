@@ -30,6 +30,7 @@ plt.close('all')
 # x-axis tics
 fc,fclabels = uf.get_3rd_oct_axis_labels()
 fc,fclabels = fc[1:],fclabels[1:]
+#%% Define dimesions
 
 # Plate dimensions
 Lx1 = 2.5
@@ -45,6 +46,8 @@ t2 = 3.0E-3;
 # junction properties
 angle1 = 0
 angle2 = 90*np.pi/180
+
+
 
 # Create materials
 alu = matC.IsoMat(nu=0.3,eta = 0.0)

@@ -728,7 +728,7 @@ def gettypeID(IDstr):
             if TYPEDICT[key]==IDstr:
                 return key
     else:
-        raise ValueError('IDstr {0} not in DOF list \n {1}'.format(IDstr))
+        raise ValueError('IDstr {0} not in DOF list \n'.format(IDstr))
                 
 
 # Module constants used in DOF class 
